@@ -1,0 +1,167 @@
+<?php
+// admin/certificates.php
+require_once 'includes/auth_check.php';
+require_once '../app/Helpers/Upload.php';
+
+$database = new Database();
+$db = $database->getConnection();
+$message = '';
+$edit_mode = false;
+$edit_data = ['id'=>'', 'title'=>'', 'issuer'=>'', 'issue_date'=>'', 'credential_id'=>'', 'verification_url'=>'', 'image_path'=>'', 'description'=>''];
+
+// Handle Delete
+if (isset($_POST['delete_id'])) {
+    if (Security::verifyCSRF($_POST['csrf_token'])) {
+        $stmt = $db->prepare("DELETE FROM tp_certificates WHERE id = ?");
+        $stmt->execute([(int)$_POST['delete_id']]);
+        $message = "<div class='alert alert-success' style='color:green; margin-bottom:15px;'>Certificate deleted.</div>";
+    }
+}
+
+// Handle Edit Fetch
+if (isset($_GET['edit_id'])) {
+    $stmt = $db->prepare("SELECT * FROM tp_certificates WHERE id = ?");
+    $stmt->execute([(int)$_GET['edit_id']]);
+    $edit_data = $stmt->fetch();
+    if ($edit_data) $edit_mode = true;
+}
+
+// Handle Add/Update
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_certificate'])) {
+    if (Security::verifyCSRF($_POST['csrf_token'])) {
+        $title = trim($_POST['title']);
+        $issuer = trim($_POST['issuer']);
+        $issue_date = trim($_POST['issue_date']);
+        $credential_id = trim($_POST['credential_id']);
+        $verification_url = trim($_POST['verification_url']);
+        $description = trim($_POST['description']);
+        $id = !empty($_POST['id']) ? (int)$_POST['id'] : null;
+        $image_path = $edit_data['image_path'] ?? '';
+
+        // Handle Image Upload
+        if (!empty($_FILES['image']['name'])) {
+            $uploaded = Upload::file($_FILES['image'], '../public/uploads/certificates/', ['jpg', 'jpeg', 'png'], 5242880);
+            if ($uploaded) {
+                $image_path = 'uploads/certificates/' . $uploaded;
+            } else {
+                $message = "<div class='alert alert-error' style='color:red; margin-bottom:15px;'>Image upload failed. Ensure it is JPG/PNG under 5MB.</div>";
+            }
+        }
+
+        if (!$message) {
+            if ($id) {
+                $stmt = $db->prepare("UPDATE tp_certificates SET title=?, issuer=?, issue_date=?, credential_id=?, verification_url=?, description=?, image_path=? WHERE id=?");
+                $stmt->execute([$title, $issuer, $issue_date, $credential_id, $verification_url, $description, $image_path, $id]);
+                $message = "<div class='alert alert-success' style='color:green; margin-bottom:15px;'>Certificate updated!</div>";
+                $edit_mode = false;
+                $edit_data = ['id'=>'', 'title'=>'', 'issuer'=>'', 'issue_date'=>'', 'credential_id'=>'', 'verification_url'=>'', 'image_path'=>'', 'description'=>''];
+            } else {
+                $stmt = $db->prepare("INSERT INTO tp_certificates (title, issuer, issue_date, credential_id, verification_url, description, image_path) VALUES (?,?,?,?,?,?,?)");
+                $stmt->execute([$title, $issuer, $issue_date, $credential_id, $verification_url, $description, $image_path]);
+                $message = "<div class='alert alert-success' style='color:green; margin-bottom:15px;'>Certificate added!</div>";
+            }
+        }
+    }
+}
+
+$certificates = $db->query("SELECT * FROM tp_certificates ORDER BY id DESC")->fetchAll();
+$csrf_token = Security::generateCSRF();
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Certificates | Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../public/assets/css/style.css">
+    <style>
+        body { background: #f0f2f5; display: flex; height: 100vh; margin: 0; font-family: var(--font-main); }
+        .sidebar { width: 250px; background: var(--primary-navy); color: #fff; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-menu a { display: block; padding: 12px 20px; color: #a0b2c6; text-decoration: none; border-left: 3px solid transparent; }
+        .sidebar-menu a:hover, .sidebar-menu a.active { background: rgba(255,255,255,0.05); color: #fff; border-left-color: var(--accent-cyan); }
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .form-card, .data-card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .form-control { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 6px; font-family: var(--font-main); }
+        .btn-primary { background: var(--primary-blue); color: #fff; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; }
+        .btn-danger { background: #ff5f56; color: #fff; padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; }
+        .btn-edit { background: #f59e0b; color: #fff; padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; border-bottom: 1px solid #eee; text-align: left; }
+        .img-preview { height: 50px; border-radius: 4px; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header"><h2><span style="color: var(--accent-cyan);">TN</span> Admin</h2></div>
+        <div class="sidebar-menu">
+            <a href="dashboard.php"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="profile.php"><i class="fas fa-user"></i> Profile</a>
+            <a href="experience.php"><i class="fas fa-briefcase"></i> Experience</a>
+            <a href="education.php"><i class="fas fa-graduation-cap"></i> Education</a>
+            <a href="projects.php"><i class="fas fa-project-diagram"></i> Projects</a>
+            <a href="skills.php"><i class="fas fa-code"></i> Skills</a>
+            <a href="certificates.php" class="active"><i class="fas fa-certificate"></i> Certificates</a>
+            <a href="messages.php"><i class="fas fa-envelope"></i> Messages</a>
+            <a href="settings.php"><i class="fas fa-cog"></i> Settings</a>
+            <a href="logout.php" style="color: #ff5f56; margin-top: 50px;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+    <main class="main-content">
+        <h2 style="color: var(--primary-navy);">Manage Certificates</h2>
+        <?= $message ?>
+        
+        <div class="form-card">
+            <h3><?= $edit_mode ? 'Edit Certificate' : 'Add New Certificate' ?></h3>
+            <form method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="<?= $csrf_token ?>">
+                <input type="hidden" name="save_certificate" value="1">
+                <input type="hidden" name="id" value="<?= Security::escape($edit_data['id'] ?? '') ?>">
+                
+                <input type="text" name="title" class="form-control" placeholder="Certificate Title (e.g. Full Stack Web Dev)" value="<?= Security::escape($edit_data['title'] ?? '') ?>" required>
+                <input type="text" name="issuer" class="form-control" placeholder="Issuer (e.g. Coursera, ALX)" value="<?= Security::escape($edit_data['issuer'] ?? '') ?>" required>
+                <input type="text" name="issue_date" class="form-control" placeholder="Issue Date (e.g. Oct 2023)" value="<?= Security::escape($edit_data['issue_date'] ?? '') ?>" required>
+                <input type="text" name="credential_id" class="form-control" placeholder="Credential ID (Optional)" value="<?= Security::escape($edit_data['credential_id'] ?? '') ?>">
+                <input type="url" name="verification_url" class="form-control" placeholder="Verification URL (Optional)" value="<?= Security::escape($edit_data['verification_url'] ?? '') ?>">
+                <textarea name="description" class="form-control" placeholder="Brief Description (Optional)" rows="2"><?= Security::escape($edit_data['description'] ?? '') ?></textarea>
+                
+                <label style="display:block; margin-bottom:5px; font-weight:600;">Certificate Image (JPG/PNG)</label>
+                <input type="file" name="image" class="form-control" accept=".jpg,.jpeg,.png">
+                <?php if(!empty($edit_data['image_path'])): ?>
+                    <img src="../public/<?= Security::escape($edit_data['image_path']) ?>" class="img-preview">
+                <?php endif; ?>
+                
+                <button type="submit" class="btn-primary"><i class="fas fa-save"></i> <?= $edit_mode ? 'Update' : 'Add' ?> Certificate</button>
+                <?php if($edit_mode): ?><a href="certificates.php" style="margin-left:10px;">Cancel</a><?php endif; ?>
+            </form>
+        </div>
+
+        <div class="data-card">
+            <table>
+                <thead><tr><th>Image</th><th>Title</th><th>Issuer</th><th>Date</th><th>Actions</th></tr></thead>
+                <tbody>
+                    <?php if(empty($certificates)): ?>
+                        <tr><td colspan="5" style="text-align:center;">No certificates found.</td></tr>
+                    <?php endif; ?>
+                    <?php foreach($certificates as $c): ?>
+                    <tr>
+                        <td><?php if($c['image_path']): ?><img src="../public/<?= Security::escape($c['image_path']) ?>" style="height:40px; border-radius:4px;"><?php endif; ?></td>
+                        <td><strong><?= Security::escape($c['title']) ?></strong></td>
+                        <td><?= Security::escape($c['issuer']) ?></td>
+                        <td><?= Security::escape($c['issue_date']) ?></td>
+                        <td style="display:flex; gap:5px;">
+                            <a href="certificates.php?edit_id=<?= $c['id'] ?>" class="btn-edit"><i class="fas fa-edit"></i></a>
+                            <form method="POST" onsubmit="return confirm('Delete?');">
+                                <input type="hidden" name="csrf_token" value="<?= $csrf_token ?>">
+                                <input type="hidden" name="delete_id" value="<?= $c['id'] ?>">
+                                <button type="submit" class="btn-danger"><i class="fas fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>
