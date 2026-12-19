@@ -1,6 +1,8 @@
 <?php
 // admin/ai_test.php - checks every step the AI Assistant needs, on YOUR server
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('settings');
 @set_time_limit(60);
 
 $database = new Database();

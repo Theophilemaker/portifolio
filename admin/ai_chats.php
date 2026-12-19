@@ -1,6 +1,8 @@
 <?php
 // admin/ai_chats.php - what visitors asked the AI Assistant
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('messages');
 require_once '../app/Helpers/Analytics.php';
 
 $database = new Database();

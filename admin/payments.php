@@ -1,6 +1,8 @@
 <?php
 // admin/payments.php - MTN MoMo / Airtel Money numbers used on invoices and in the client portal
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('finance');
 require_once '../app/Helpers/Settings.php';
 require_once '../app/Helpers/Qr.php';
 

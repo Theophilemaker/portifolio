@@ -4,6 +4,9 @@ require_once 'includes/auth_check.php';
 require_once '../app/Helpers/InvoicePdf.php';
 
 $db = (new Database())->getConnection();
+require_once '../app/Helpers/Rbac.php';
+Rbac::requirePermission($db, 'finance', 'view');
+if ($_SERVER['REQUEST_METHOD'] === 'POST') Rbac::requirePermission($db, 'finance', 'edit');
 $message = '';
 $cats = ['Hosting & domain', 'Internet & data', 'Equipment', 'Software & tools', 'Transport', 'Training & courses', 'Marketing', 'Other'];
 $year = max(2000, min((int)date('Y') + 1, (int)($_GET['year'] ?? date('Y'))));

@@ -1,6 +1,8 @@
 <?php
 // admin/now.php - the "What I'm doing now" box + which new homepage sections are shown
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('portfolio');
 require_once '../app/Helpers/Settings.php';
 
 $db = (new Database())->getConnection();

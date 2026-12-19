@@ -1,6 +1,8 @@
 <?php
 // admin/skills.php - add / edit skills, link them to proof (projects, certificate), drag to reorder
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('portfolio');
 require_once '../app/Helpers/Skills.php';
 
 $db = (new Database())->getConnection();

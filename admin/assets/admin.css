@@ -179,3 +179,65 @@ a.stat-card:hover { transform: translateY(-3px); border-color: var(--primary-blu
 .gallery-admin { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 12px; }
 .gallery-item { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--border); border-radius: 8px; padding: 6px; background: #f7f9fc; font-weight: 500 !important; font-size: .85rem; cursor: pointer; }
 .gallery-item img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; }
+
+/* ---------- v8 Control Center: Themes, Visibility, Animations ---------- */
+.theme-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.theme-swatch-card { border: 1.5px solid var(--border); border-radius: 12px; padding: 14px; background: var(--card-bg); display: flex; flex-direction: column; gap: 8px; transition: border-color .2s, transform .2s; }
+.theme-swatch-card.active { border-color: var(--primary-blue); box-shadow: 0 0 0 3px rgba(124,58,237,.14); }
+.theme-swatch-card small { color: var(--text-secondary); font-size: .8rem; }
+.swatch-bar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+.swatch-bar span { flex: 1; }
+.swatch-controls { display: flex; gap: 10px; flex-wrap: wrap; font-size: .8rem; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--border); }
+.swatch-controls label { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; font-weight: 500; margin: 0; }
+.swatch-controls input { margin: 0; }
+
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.preset-tile { border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 6px; background: var(--card-bg); }
+.preset-tile.active { border-color: var(--primary-blue); }
+.preset-tile small { color: var(--text-secondary); font-size: .78rem; margin-bottom: 6px; }
+
+.color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; }
+.color-item label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: 6px; color: var(--text-main); }
+.color-item input[type="color"] { width: 44px; height: 34px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; padding: 2px; background: transparent; }
+
+.toggle-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; background: var(--card-bg); margin: 0; }
+.toggle-row small { display: block; color: var(--text-secondary); font-size: .78rem; font-weight: 400; margin-top: 2px; }
+.toggle-row input[type="checkbox"] { flex-shrink: 0; width: 18px; height: 18px; margin: 0; }
+
+.order-list { list-style: none; display: flex; flex-direction: column; gap: 8px; max-width: 560px; }
+.order-list li { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-bg); }
+.order-list li i.fa-grip-vertical { color: var(--text-secondary); margin-right: 8px; }
+
+.motion-preview-box { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 24px; border: 1px dashed var(--border); border-radius: 12px; }
+.motion-preview-card { padding: 20px 28px; border-radius: 12px; background: linear-gradient(135deg, #7C3AED, #06B6D4); color: #fff; display: flex; flex-direction: column; gap: 4px; }
+.preview-stage { display: flex; justify-content: center; background: #0B1020; padding: 16px; border-radius: 12px; overflow: auto; }
+.preview-stage iframe { transition: width .3s ease; }
+
+/* Dark admin theme compatibility */
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .status-select,
+html[data-theme="dark"] .message-card,
+html[data-theme="dark"] .login-card { background: var(--card-bg); color: var(--text-main); border-color: var(--border); }
+html[data-theme="dark"] th { background: rgba(255,255,255,.04); color: var(--text-secondary); }
+html[data-theme="dark"] tbody tr:hover { background: rgba(255,255,255,.03); }
+html[data-theme="dark"] .sidebar { background: var(--tm-bg-secondary, #111827); border-right: 1px solid var(--border); }
+html[data-theme="dark"] .btn-light { background: rgba(255,255,255,.08); color: var(--text-main); }
+html[data-theme="dark"] .badge-muted { background: rgba(255,255,255,.1); color: var(--text-secondary); }
+html[data-theme="dark"] h2, html[data-theme="dark"] h3, html[data-theme="dark"] .form-group label, html[data-theme="dark"] .stat-info h2, html[data-theme="dark"] .form-section-title { color: var(--text-main); }
+
+/* ---------- v9 Kanban Board & Support/Messaging Threads ---------- */
+.kanban-board { display: grid; grid-template-columns: repeat(4, minmax(230px, 1fr)); gap: 16px; align-items: start; overflow-x: auto; padding-bottom: 8px; }
+.kanban-col { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; min-height: 220px; }
+.kanban-col-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.kanban-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--bg); }
+.kanban-actions { display: flex; gap: 6px; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+.msg-thread { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; padding: 4px 0; }
+.thread-bubble { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; max-width: 85%; background: var(--bg); }
+.thread-bubble.from-admin { align-self: flex-end; border-color: var(--primary-blue); }
+.thread-bubble.from-client { align-self: flex-start; }
+.thread-bubble.is-internal { border-style: dashed; border-color: var(--warning); }
+.thread-bubble small { color: var(--text-secondary); margin-left: 8px; }
+@media (max-width: 1100px) { .kanban-board { grid-template-columns: repeat(2, minmax(220px, 1fr)); } }
+@media (max-width: 640px) { .kanban-board { grid-template-columns: 1fr; } }
+

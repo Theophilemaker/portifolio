@@ -1,6 +1,8 @@
 <?php
 // admin/article_edit.php - write or edit an article
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('portfolio');
 require_once '../app/Helpers/Upload.php';
 require_once '../app/Helpers/Text.php';
 

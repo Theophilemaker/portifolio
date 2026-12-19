@@ -1,6 +1,8 @@
 <?php
 // admin/about_facts.php - the fact pills in the About section of the website
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('portfolio');
 require_once '../app/Helpers/AboutFacts.php';
 
 $database = new Database();

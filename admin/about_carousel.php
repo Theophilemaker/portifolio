@@ -1,6 +1,8 @@
 <?php
 // admin/about_carousel.php
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('portfolio');
 require_once '../app/Helpers/Upload.php';
 
 $database = new Database();

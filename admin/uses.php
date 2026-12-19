@@ -1,6 +1,8 @@
 <?php
 // admin/uses.php - the "Uses" page: your laptop, editor, tools and favourite resources
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('portfolio');
 
 $db = (new Database())->getConnection();
 $message = '';

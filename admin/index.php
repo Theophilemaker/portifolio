@@ -21,7 +21,7 @@ $msg = $_GET['msg'] ?? '';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Admin Login | Theophile Portfolio</title>
+    <title>Admin Login | THEOPHILEMAKER</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?>">
@@ -29,10 +29,12 @@ $msg = $_GET['msg'] ?? '';
 <body class="admin-body login-body">
     <div class="login-container">
         <div class="login-card">
-            <h2><i class="fas fa-lock" style="color: var(--primary-blue);"></i> Admin Login</h2>
-            <p class="sub">Sign in to manage your portfolio</p>
+            <h2><i class="fas fa-lock" style="color: var(--primary-blue);"></i> THEOPHILEMAKER</h2>
+            <p class="sub">Sign in to manage your portfolio &amp; business platform</p>
             <?php if ($error === 'invalid'): ?>
-                <div class="error-msg">Invalid credentials or too many attempts. Wait 15 minutes if you tried 5 times.</div>
+                <div class="error-msg">Invalid credentials. Please check your username and password.</div>
+            <?php elseif ($error === 'locked'): ?>
+                <div class="error-msg">Too many failed login attempts. Access is temporarily locked for 15 minutes.</div>
             <?php elseif ($error === 'csrf'): ?>
                 <div class="error-msg">Security token expired. Try again.</div>
             <?php elseif ($error === 'timeout'): ?>

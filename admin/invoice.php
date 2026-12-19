@@ -1,6 +1,8 @@
 <?php
 // admin/invoice.php - create / edit the invoice for a booking, then download it as PDF
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('finance');
 
 $database = new Database();
 $db = $database->getConnection();

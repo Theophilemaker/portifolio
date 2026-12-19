@@ -19,6 +19,11 @@ $stats = [
     ['testimonials.php', 'cyan',   'fa-comment-dots',    'Reviews to Approve',$count("SELECT COUNT(*) FROM tp_testimonials WHERE is_approved = 0")],
     ['analytics.php',    'green',  'fa-user-friends',    'Visitors Today',    $count("SELECT COUNT(DISTINCT visitor_hash) FROM tp_visits WHERE visit_date = CURDATE()")],
     ['analytics.php?view=questions',     'purple', 'fa-robot',           'AI Questions (7 days)', $count("SELECT COUNT(*) FROM tp_ai_chats WHERE created_at >= (NOW() - INTERVAL 7 DAY)")],
+    ['clients.php',      'blue',   'fa-user-tie',        'Active Clients',    $count("SELECT COUNT(*) FROM tp_clients WHERE is_active = 1")],
+    ['tickets.php',      'orange', 'fa-life-ring',       'Open Tickets',      $count("SELECT COUNT(*) FROM tp_support_tickets WHERE status IN ('open','assigned','in_progress','waiting_client')")],
+    ['client_messages.php','cyan', 'fa-comments',        'Unread Client Msgs',$count("SELECT COUNT(*) FROM tp_client_messages WHERE sender_type = 'client' AND is_read = 0")],
+    ['bi.php',           'red',    'fa-file-invoice-dollar','Outstanding Invoices',$count("SELECT COUNT(*) FROM tp_invoices WHERE status IN ('unpaid','sent','overdue')")],
+    ['security.php',     'red',    'fa-shield-alt',      'Security Alerts (7d)',$count("SELECT COUNT(*) FROM tp_security_events WHERE severity IN ('high','critical') AND created_at > (NOW() - INTERVAL 7 DAY)")],
 ];
 
 $recentMessages = [];
@@ -49,6 +54,10 @@ require __DIR__ . '/includes/header.php';
             <h3>Welcome back, <?= Security::escape($_SESSION['admin_username']) ?>! 👋</h3>
             <div class="quick-links">
                 <a href="project_edit.php" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> New Project</a>
+                <a href="themes.php" class="btn btn-light btn-sm"><i class="fas fa-palette"></i> Themes</a>
+                <a href="visibility.php" class="btn btn-light btn-sm"><i class="fas fa-eye"></i> Visibility</a>
+                <a href="animations.php" class="btn btn-light btn-sm"><i class="fas fa-magic"></i> Animations</a>
+                <a href="security.php" class="btn btn-light btn-sm"><i class="fas fa-shield-alt"></i> Security</a>
                 <a href="../public/" target="_blank" class="btn btn-light btn-sm"><i class="fas fa-eye"></i> View Site</a>
             </div>
         </header>

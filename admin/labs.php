@@ -1,6 +1,8 @@
 <?php
 // admin/labs.php - experiments: own page, "Try it here" demo, key code, status, featured on the homepage
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('portfolio');
 require_once '../app/Helpers/Upload.php';
 require_once '../app/Helpers/Labs.php';
 

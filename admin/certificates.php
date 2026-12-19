@@ -1,6 +1,8 @@
 <?php
 // admin/certificates.php
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('portfolio');
 require_once '../app/Helpers/Upload.php';
 
 $database = new Database();
@@ -60,9 +62,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_certificate'])) 
                 $edit_mode = false;
                 $edit_data = ['id'=>'', 'title'=>'', 'issuer'=>'', 'issue_date'=>'', 'credential_id'=>'', 'verification_url'=>'', 'image_path'=>'', 'description'=>''];
             } else {
-                $stmt = $db->prepare("INSERT INTO tp_certificates (title, issuer, issue_date, credential_id, verification_url, description, image_path) VALUES (?,?,?,?,?,?,?)");
-                $stmt->execute([$title, $issuer, $issue_date, $credential_id, $verification_url, $description, $image_path]);
-                $message = "<div class='alert alert-success'>Certificate added!</div>";
+                $vCode = 'TM-' . strtoupper(substr(bin2hex(random_bytes(5)), 0, 8));
+                $stmt = $db->prepare("INSERT INTO tp_certificates (title, issuer, issue_date, credential_id, verification_url, description, image_path, verification_code) VALUES (?,?,?,?,?,?,?,?)");
+                $stmt->execute([$title, $issuer, $issue_date, $credential_id, $verification_url, $description, $image_path, $vCode]);
+                $message = "<div class='alert alert-success'>Certificate added! Verification code: <strong>{$vCode}</strong></div>";
             }
         }
     }
@@ -109,14 +112,24 @@ require __DIR__ . '/includes/header.php';
 
         <div class="data-card">
             <table>
-                <thead><tr><th>Image</th><th>Title</th><th>Issuer</th><th>Date</th><th>Actions</th></tr></thead>
+                <thead><tr><th>Image</th><th>Title</th><th>Issuer</th><th>Date</th><th>Verify Code</th><th>Actions</th></tr></thead>
                 <tbody>
-                    <?php foreach($certificates as $c): ?>
+                    <?php foreach($certificates as $c):
+                        $vc = $c['verification_code'] ?? '';
+                    ?>
                     <tr>
                         <td><?php if($c['image_path']): ?><?php if (str_ends_with(strtolower($c['image_path']), '.pdf')): ?><span class="badge badge-muted"><i class="fas fa-file-pdf"></i> PDF</span><?php else: ?><img src="../public/<?= Security::escape($c['image_path']) ?>" style="height:40px; border-radius:4px;"><?php endif; ?><?php endif; ?></td>
                         <td><strong><?= Security::escape($c['title']) ?></strong></td>
                         <td><?= Security::escape($c['issuer']) ?></td>
                         <td><?= Security::escape($c['issue_date']) ?></td>
+                        <td>
+                            <?php if ($vc): ?>
+                                <code><?= Security::escape($vc) ?></code><br>
+                                <a href="../public/verify_certificate.php?code=<?= rawurlencode($vc) ?>" target="_blank" style="font-size:.78rem;"><i class="fas fa-qrcode"></i> Verify &amp; QR</a>
+                            <?php else: ?>
+                                <span style="color:var(--text-secondary);">Auto on migrate</span>
+                            <?php endif; ?>
+                        </td>
                         <td><div class="actions">
                             <a href="certificates.php?edit_id=<?= $c['id'] ?>" class="btn-edit"><i class="fas fa-edit"></i></a>
                             <form method="POST" onsubmit="return confirm('Delete?');">

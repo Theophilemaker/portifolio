@@ -4,12 +4,22 @@ require_once 'includes/auth_check.php';
 require_once '../app/Helpers/Settings.php';
 
 $db = (new Database())->getConnection();
+require_once '../app/Helpers/Rbac.php';
+Rbac::requirePermission($db, 'security', 'view');
 $message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && Security::verifyCSRF($_POST['csrf_token'] ?? '')) {
     if (isset($_POST['clean_old'])) {
-        $n = $db->exec("DELETE FROM tp_activity WHERE created_at < NOW() - INTERVAL 90 DAY");
-        $message = "<div class='alert alert-success'>Removed $n entries older than 90 days.</div>";
+        // Only Super Admin (role_id = 1) may prune protected audit records
+        if (Rbac::currentRoleId($db) !== 1) {
+            Security::logEvent($db, 'audit_delete_blocked', 'high', 'Non-Super-Admin attempted to purge audit logs');
+            $message = "<div class='alert alert-error'>Only Super Administrators can purge historical audit records.</div>";
+        } else {
+            $n = $db->exec("DELETE FROM tp_activity WHERE created_at < NOW() - INTERVAL 90 DAY");
+            Security::logEvent($db, 'audit_purged', 'high', "Super Admin purged {$n} audit entries older than 90 days");
+            $message = "<div class='alert alert-success'>Removed $n entries older than 90 days.</div>";
+        }
     } elseif (isset($_POST['save_alert'])) {
+        Rbac::requirePermission($db, 'security', 'edit');
         Settings::set($db, 'login_alert', isset($_POST['login_alert']) ? '1' : '0');
         $message = "<div class='alert alert-success'>Saved.</div>";
     }

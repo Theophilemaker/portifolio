@@ -1,6 +1,8 @@
 <?php
 // admin/proposals.php - professional proposals the client can accept online
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('finance');
 require_once '../app/Helpers/Settings.php';
 
 $db = (new Database())->getConnection();

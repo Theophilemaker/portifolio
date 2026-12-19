@@ -1,6 +1,8 @@
 <?php
 // admin/analytics.php - visitor statistics (no outside services)
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('finance');
 require_once '../app/Helpers/Analytics.php';
 
 // "AI questions" view lives inside this page as well

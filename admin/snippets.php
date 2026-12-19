@@ -1,6 +1,8 @@
 <?php
 // admin/snippets.php - code snippets shown on the homepage (with highlighting + copy button)
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('portfolio');
 
 $db = (new Database())->getConnection();
 $message = '';

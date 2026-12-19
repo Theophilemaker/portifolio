@@ -1,6 +1,8 @@
 <?php
 // admin/quotes.php - quote requests from the price calculator + the calculator's prices
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('finance');
 require_once '../app/Helpers/Settings.php';
 
 $db = (new Database())->getConnection();

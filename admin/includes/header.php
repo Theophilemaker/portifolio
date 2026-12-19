@@ -18,13 +18,16 @@ $__badges = [
     'testimonials.php' => $__count("SELECT COUNT(*) FROM tp_testimonials WHERE is_approved = 0"),
     'quotes.php'       => $__count("SELECT COUNT(*) FROM tp_quotes WHERE status = 'new'"),
     'comments.php'     => $__count("SELECT COUNT(*) FROM tp_comments WHERE is_approved = 0"),
-    'guestbook.php'    => $__count("SELECT COUNT(*) FROM tp_guestbook WHERE is_approved = 0"),
-    'proposals.php'    => $__count("SELECT COUNT(*) FROM tp_proposals WHERE status = 'accepted' AND accepted_at > NOW() - INTERVAL 3 DAY"),
+    'guestbook.php'       => $__count("SELECT COUNT(*) FROM tp_guestbook WHERE is_approved = 0"),
+    'client_messages.php' => $__count("SELECT COUNT(*) FROM tp_client_messages WHERE sender_type = 'client' AND is_read = 0"),
+    'tickets.php'         => $__count("SELECT COUNT(*) FROM tp_support_tickets WHERE status IN ('open','assigned')"),
+    'proposals.php'       => $__count("SELECT COUNT(*) FROM tp_proposals WHERE status = 'accepted' AND accepted_at > NOW() - INTERVAL 3 DAY"),
 ];
 
 $__menu = [
     'Overview' => [
         ['dashboard.php', 'fa-tachometer-alt', 'Dashboard'],
+        ['bi.php', 'fa-chart-line', 'Business Intelligence'],
         ['analytics.php', 'fa-chart-bar', 'Statistics'],
         ['finance.php', 'fa-coins', 'Income & Expenses'],
         ['health.php', 'fa-heartbeat', 'SEO & Health'],
@@ -41,6 +44,7 @@ $__menu = [
     ],
     'Your Work' => [
         ['projects.php', 'fa-project-diagram', 'Projects'],
+        ['project_tasks.php', 'fa-columns', 'Tasks & Kanban'],
         ['labs.php', 'fa-flask', 'Labs'],
         ['services.php', 'fa-concierge-bell', 'Services'],
         ['packages.php', 'fa-tags', 'Pricing / Packages'],
@@ -57,17 +61,29 @@ $__menu = [
         ['quotes.php', 'fa-calculator', 'Quote Requests'],
         ['proposals.php', 'fa-file-signature', 'Proposals'],
         ['clients.php', 'fa-user-lock', 'Client Portal'],
+        ['client_messages.php', 'fa-comments', 'Client Messages'],
+        ['tickets.php', 'fa-life-ring', 'Support Tickets'],
         ['payments.php', 'fa-mobile-alt', 'Mobile Money'],
         ['subscribers.php', 'fa-envelope-open-text', 'Newsletter'],
         ['guestbook.php', 'fa-globe-africa', 'Guestbook'],
         ['analytics.php?view=questions', 'fa-robot', 'AI Chat History'],
     ],
     'Website' => [
+        ['security.php', 'fa-shield-alt', 'Security Center'],
+        ['staff.php', 'fa-users-cog', 'Staff & Permissions'],
+        ['activity.php', 'fa-history', 'Activity Log'],
+        ['themes.php', 'fa-palette', 'Theme & Design'],
+        ['visibility.php', 'fa-eye', 'Website Visibility'],
+        ['animations.php', 'fa-magic', 'Animation Settings'],
+        ['achievements.php', 'fa-trophy', 'Achievements'],
+        ['growth.php', 'fa-rocket', 'Growth Modules'],
+        ['translations.php', 'fa-language', 'Translations'],
+        ['privacy_requests.php', 'fa-user-shield', 'Privacy & Email Logs'],
+        ['email_templates.php', 'fa-envelope-open', 'Email Templates'],
         ['settings.php', 'fa-cog', 'Site Settings'],
         ['backup.php', 'fa-database', 'Database Backup'],
         ['password.php', 'fa-key', 'Change Password'],
-        ['two_step.php', 'fa-shield-alt', 'Two-Step Login'],
-        ['activity.php', 'fa-history', 'Activity Log'],
+        ['two_step.php', 'fa-user-shield', 'Two-Step Login'],
     ],
 ];
 $__siteLogo = 'TN';
@@ -82,11 +98,12 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title><?= Security::escape($pageTitle) ?> | Admin</title>
+    <title><?= Security::escape($pageTitle) ?> | THEOPHILEMAKER Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/admin.css?v=<?= @filemtime(__DIR__ . '/../assets/admin.css') ?>">
+    <?php require_once __DIR__ . '/../../app/Helpers/Theme.php'; echo Theme::renderStyleTag($__db, 'admin'); ?>
 </head>
 <body class="admin-body">
 

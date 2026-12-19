@@ -1,6 +1,8 @@
 <?php
 // admin/faqs.php - questions clients often ask (shown on the homepage, and to Google)
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('portfolio');
 
 $db = (new Database())->getConnection();
 $message = '';

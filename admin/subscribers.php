@@ -1,6 +1,8 @@
 <?php
 // admin/subscribers.php - newsletter list, CSV export, and emailing a new article to subscribers
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('portfolio');
 require_once '../app/Helpers/Mailer.php';
 require_once '../app/Helpers/Settings.php';
 require_once '../app/Helpers/Text.php';

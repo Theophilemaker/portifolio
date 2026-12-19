@@ -1,6 +1,8 @@
 <?php
 // admin/client_edit.php - create / manage one client portal: details, progress, updates, files
 require_once 'includes/auth_check.php';
+require_once __DIR__ . '/../app/Helpers/Rbac.php';
+Rbac::enforce('clients');
 require_once '../app/Helpers/Upload.php';
 require_once '../app/Helpers/Mailer.php';
 require_once '../app/Helpers/Settings.php';

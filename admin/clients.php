@@ -3,6 +3,9 @@
 require_once 'includes/auth_check.php';
 
 $db = (new Database())->getConnection();
+require_once '../app/Helpers/Rbac.php';
+Rbac::requirePermission($db, 'clients', 'view');
+if ($_SERVER['REQUEST_METHOD'] === 'POST') Rbac::requirePermission($db, 'clients', 'delete');
 $message = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

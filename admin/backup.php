@@ -5,6 +5,8 @@ require_once '../app/Helpers/Backup.php';
 
 $database = new Database();
 $db = $database->getConnection();
+require_once '../app/Helpers/Rbac.php';
+Rbac::requirePermission($db, 'security', 'edit');
 $message = '';
 @set_time_limit(120);
 

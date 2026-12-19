@@ -7,6 +7,9 @@ require_once '../app/Helpers/Mailer.php';
 
 $database = new Database();
 $db = $database->getConnection();
+require_once '../app/Helpers/Rbac.php';
+Rbac::requirePermission($db, 'settings', 'view');
+if ($_SERVER['REQUEST_METHOD'] === 'POST') Rbac::requirePermission($db, 'settings', 'edit');
 $message = '';
 
 $textKeys = [
