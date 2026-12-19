@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /api/
+Disallow: /app/
+
+Sitemap: https://nirathena.kesug.com/public/sitemap.php
